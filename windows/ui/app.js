@@ -319,15 +319,18 @@ function render() {
   fit();
 }
 
-let lastSize = '';
+// The window follows the card. Compare with the real window size, not with the
+// last value sent: Windows resizes the window on its own after a DPI change,
+// sleep or a monitor reconnect, and a remembered value would leave it clipped.
 function fit() {
-  const h = Math.ceil($('card').getBoundingClientRect().height);
-  const size = `${h}:${state && state.settings.size}`;
-  if (size !== lastSize) {
-    lastSize = size;
+  const r = $('card').getBoundingClientRect();
+  const h = Math.ceil(r.height);
+  const w = Math.ceil(r.width);
+  if (Math.abs(window.innerHeight - h) > 1 || Math.abs(window.innerWidth - w) > 1) {
     invoke('set_height', { height: h });
   }
 }
+window.addEventListener('resize', fit);
 
 let noticeTimer;
 function showNotice(text) {
